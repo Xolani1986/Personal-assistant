@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<title>Personal Assistant — Command Centre</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#10243a;--blue:#1e496b;--gold:#d6ad55;--paper:#f4f6f8;--ink:#172536;--muted:#657487;--line:#dce3e9;--white:#fff;--red:#a93434;--green:#24744b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px;border-bottom:4px solid var(--gold)}
+header h1{font-size:20px;margin:0 0 4px}header p{margin:0;color:#d5e0e9;font-size:13px}
+main{max-width:1050px;margin:auto;padding:14px}
+.workspace{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;background:#fff;padding:10px;border:1px solid var(--line);border-radius:12px}
+.workspace label{font-weight:650}.workspace select{flex:1;min-width:190px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px}
+nav button{white-space:nowrap;background:#e5ebf0;color:var(--navy);border:1px solid var(--line);padding:10px 13px;border-radius:9px;font-weight:650}
+nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px;color:var(--navy)}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:650;color:#3c4c5d;margin:8px 0 4px}
+input,select,textarea{width:100%;border:1px solid #cbd5de;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:74px;resize:vertical}
+button{cursor:pointer;font:inherit}.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:#fff;font-weight:650;margin:8px 6px 0 0}
+.btn.secondary{background:#e7edf2;color:var(--navy);border:1px solid var(--line)}
+.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #efcccc}
+.actions{display:flex;flex-wrap:wrap;gap:6px}.actions .btn{margin:0;padding:7px 10px;font-size:13px}
+.item{border:1px solid var(--line);border-radius:10px;padding:11px;margin:9px 0;background:#fff}
+.item strong{display:block;color:var(--navy);margin-bottom:3px}
+.meta{font-size:12px;color:var(--muted);white-space:pre-wrap}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed #cbd5de;border-radius:10px}
+.notice{background:#fff8e8;border:1px solid #f0d99f;padding:10px;border-radius:9px;font-size:13px;margin:10px 0}
+.stat{background:#f7f9fb;border:1px solid var(--line);padding:12px;border-radius:10px}.stat b{display:block;font-size:22px;color:var(--navy)}
+.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}footer{max-width:1050px;margin:10px auto;padding:0 14px 25px;color:var(--muted);font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(min-width:700px){main{padding:22px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<header><h1>Personal Assistant — Command Centre</h1><p>Built for your work, your businesses and your family's future.</p></header>
+<main>
+<div class="workspace"><label for="workspace">Workspace</label><select id="workspace">
+<option value="personal">Personal</option><option value="nkezwa">Nkezwa Trading and Projects</option><option value="farming">Farming Venture — planning only</option><option value="resq">ResQ Link</option></select>
+<span class="small" id="saveStatus" aria-live="polite">Local storage ready</span></div>
+<nav id="tabs">
+<button class="active" data-tab="home">Overview</button><button data-tab="tasks">Tasks</button><button data-tab="notes">Notes</button><button data-tab="opportunities">Opportunities</button><button data-tab="finance">Finance</button><button data-tab="documents">Documents</button><button data-tab="legacy">Continuity & Legacy</button><button data-tab="backup">Backup & Export</button>
+</nav>
+<section id="home" class="tab">
+<div class="panel"><h2>Command Centre</h2><p class="small">Your records are kept separately by workspace on this device and browser profile.</p><div class="grid" id="stats"></div></div>
+<div class="panel"><h2>Operating safeguards</h2><ul><li>Keep Personal, Nkezwa, Farming and ResQ Link records separate.</li><li>Farming is a planned venture, not a registered business.</li><li>Never store passwords, PINs, bank credentials or full identity numbers here.</li><li>This is a local record-keeping tool, not a secure multi-user production server.</li><li>Back up regularly. Clearing browser/site data or uninstalling the browser can erase local records.</li></ul></div>
+</section>
+<section id="tasks" class="tab hidden"><div class="panel"><h2>Tasks & deadlines</h2><div class="grid">
+<div><label>Task</label><input id="taskTitle" placeholder="What needs doing?"></div><div><label>Due date</label><input id="taskDue" type="date"></div><div><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div><div><label>Status</label><select id="taskStatus"><option>To do</option><option>In progress</option><option>Done</option></select></div></div><label>Details</label><textarea id="taskDetails"></textarea><button class="btn" onclick="addRecord('tasks')">Save task</button><div id="taskList"></div></div></section>
+<section id="notes" class="tab hidden"><div class="panel"><h2>Notes</h2><label>Title</label><input id="noteTitle" placeholder="Note title"><label>Note</label><textarea id="noteBody"></textarea><button class="btn" onclick="addRecord('notes')">Save note</button><div id="noteList"></div></div></section>
+<section id="opportunities" class="tab hidden"><div class="panel"><h2>Opportunity register</h2><div class="notice">Record verified vacancies, tenders, RFQs, contracts and funding opportunities. Always retain the original notice or source link. This version does not automatically search the internet or submit applications.</div>
+<div class="grid"><div><label>Opportunity title</label><input id="oppTitle"></div><div><label>Type</label><select id="oppType"><option>Job</option><option>Tender</option><option>RFQ</option><option>Contract</option><option>Grant / Funding</option><option>Other</option></select></div><div><label>Employer / buyer</label><input id="oppBuyer"></div><div><label>Closing date</label><input id="oppDue" type="date"></div><div><label>Estimated value (optional)</label><input id="oppValue" placeholder="e.g. R250 000"></div><div><label>Application / bid cost (optional)</label><input id="oppCost" placeholder="e.g. R500"></div><div><label>Status</label><select id="oppStatus"><option>Needs investigation</option><option>Potentially eligible</option><option>Eligible</option><option>Not eligible</option><option>Preparing</option><option>Applied</option><option>Closed</option></select></div><div><label>Source URL</label><input id="oppUrl" type="url" placeholder="https://"></div></div>
+<label>Eligibility, requirements and next action</label><textarea id="oppDetails"></textarea><button class="btn" onclick="addRecord('opportunities')">Save opportunity</button><div id="opportunityList"></div></div></section>
+<section id="finance" class="tab hidden"><div class="panel"><h2>Income & expense ledger</h2><div class="grid"><div><label>Entry type</label><select id="finType"><option>Income</option><option>Expense</option></select></div><div><label>Date</label><input id="finDate" type="date"></div><div><label>Category</label><input id="finCategory" placeholder="e.g. Materials, wages, sales"></div><div><label>Amount (R)</label><input id="finAmount" type="number" min="0" step="0.01"></div><div><label>Reference</label><input id="finRef"></div><div><label>Reconciliation</label><select id="finRecon"><option>Unreconciled</option><option>Checked</option><option>Matched</option></select></div></div><label>Description</label><textarea id="finDetails"></textarea><button class="btn" onclick="addRecord('finance')">Save transaction</button><div id="financeTotals" class="grid"></div><div id="financeList"></div><p class="small">Basic record keeping only. Not bank-connected, audited accounting or tax advice.</p></div></section>
+<section id="documents" class="tab hidden"><div class="panel"><h2>Document register</h2><div class="notice">This register stores document descriptions and where the original is kept. It does not store the document itself.</div><div class="grid"><div><label>Document name</label><input id="docTitle" placeholder="e.g. CSD registration report"></div><div><label>Document type</label><input id="docType" placeholder="Certificate, contract, ID copy..."></div><div><label>Storage location</label><input id="docLocation" placeholder="Folder, cabinet or device location"></div><div><label>Review / expiry date</label><input id="docDate" type="date"></div><div><label>Status</label><select id="docStatus"><option>Current</option><option>Needs renewal</option><option>Expired</option><option>Pending</option></select></div></div><label>Notes</label><textarea id="docNotes"></textarea><button class="btn" onclick="addRecord('documents')">Save document record</button><div id="documentList"></div></div></section>
+<section id="legacy" class="tab hidden"><div class="panel"><h2>Family & business continuity</h2><div class="notice">Planning register only. It is not a will, trust deed, insurance contract or legal succession instrument. Obtain qualified legal advice for formal arrangements.</div><div class="grid"><div><label>Area</label><select id="legArea"><option>Family continuity</option><option>Business continuity</option><option>Asset protection</option><option>Succession planning</option><option>Education & financial literacy</option><option>Emergency readiness</option></select></div><div><label>Plan / responsibility</label><input id="legTitle" placeholder="What must be protected or arranged?"></div><div><label>Responsible person / role</label><input id="legOwner" placeholder="Role or trusted person (no secrets)"></div><div><label>Target review date</label><input id="legDate" type="date"></div></div><label>Notes / next steps</label><textarea id="legNotes"></textarea><button class="btn" onclick="addRecord('legacy')">Save continuity record</button><div id="legacyList"></div></div></section>
+<section id="backup" class="tab hidden"><div class="panel"><h2>Backup & export</h2><p>Download a full JSON backup regularly. Keep a copy somewhere separate from this phone. Restoring a backup replaces records in the selected workspaces contained in that backup.</p><div class="actions"><button class="btn" onclick="backupAll()">Download full backup</button><button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button><input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restoreBackup(event)"></div><hr><h3>Export current workspace</h3><p class="small">Choose a register to download as CSV.</p><div class="actions"><button class="btn secondary" onclick="exportCSV('tasks')">Tasks CSV</button><button class="btn secondary" onclick="exportCSV('notes')">Notes CSV</button><button class="btn secondary" onclick="exportCSV('opportunities')">Opportunities CSV</button><button class="btn secondary" onclick="exportCSV('finance')">Finance CSV</button><button class="btn secondary" onclick="exportCSV('documents')">Documents CSV</button><button class="btn secondary" onclick="exportCSV('legacy')">Continuity CSV</button></div><div class="notice">Keep backup files private. They may contain confidential business and family information.</div><p id="backupStatus" class="small" aria-live="polite"></p></div></section>
+</main>
+<footer>Personal Assistant PWA v0.9 · Local-first prototype · No cloud sync or automatic opportunity searching in this release.</footer>
+<script>
+const DB='personal_assistant_v09', STORE='records', WORKSPACES=['personal','nkezwa','farming','resq'];
+let db;
+const fields={
+tasks:['title','due','priority','status','details'],
+notes:['title','body'],
+opportunities:['title','type','buyer','due','value','cost','status','url','details'],
+finance:['type','date','category','amount','ref','recon','details'],
+documents:['title','type','location','date','status','notes'],
+legacy:['area','title','owner','date','notes']
+};
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
+function allRecords(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function putRecord(x){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(x);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function deleteRecord(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function ws(){return $('workspace').value}
+function val(id){return $(id).value.trim()}
+function makeId(){return 'r_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+async function addRecord(kind){
+ const record={id:makeId(),kind,workspace:ws(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+ for(const f of fields[kind]){const map={tasks:{title:'taskTitle',due:'taskDue',priority:'taskPriority',status:'taskStatus',details:'taskDetails'},notes:{title:'noteTitle',body:'noteBody'},opportunities:{title:'oppTitle',type:'oppType',buyer:'oppBuyer',due:'oppDue',value:'oppValue',cost:'oppCost',status:'oppStatus',url:'oppUrl',details:'oppDetails'},finance:{type:'finType',date:'finDate',category:'finCategory',amount:'finAmount',ref:'finRef',recon:'finRecon',details:'finDetails'},documents:{title:'docTitle',type:'docType',location:'docLocation',date:'docDate',status:'docStatus',notes:'docNotes'},legacy:{area:'legArea',title:'legTitle',owner:'legOwner',date:'legDate',notes:'legNotes'}};record[f]=val(map[kind][f]);}
+ if(!record.title && kind!=='finance'){alert('Please enter a title or name.');return}
+ if(kind==='finance' && (!record.amount || Number(record.amount)<=0)){alert('Enter an amount greater than zero.');return}
+ await putRecord(record);for(const f of fields[kind]){const id=({tasks:{title:'taskTitle',due:'taskDue',details:'taskDetails'},notes:{title:'noteTitle',body:'noteBody'},opportunities:{title:'oppTitle',buyer:'oppBuyer',due:'oppDue',value:'oppValue',cost:'oppCost',url:'oppUrl',details:'oppDetails'},finance:{date:'finDate',category:'finCategory',amount:'finAmount',ref:'finRef',details:'finDetails'},documents:{title:'docTitle',type:'docType',location:'docLocation',date:'docDate',notes:'docNotes'},legacy:{title:'legTitle',owner:'legOwner',date:'legDate',notes:'legNotes'}}[kind]||{})[f];if(id)$(id).value=''}
+ $('saveStatus').textContent='Saved locally';render();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(r){const title=r.title||((r.type||'')+' · '+(r.amount||''));let bits=[];for(const k of fields[r.kind]||[]){if(k==='title'||!r[k])continue;bits.push(k+': '+r[k])}return `<div class="item"><strong>${esc(title)}</strong><div class="meta">${esc(bits.join('  •  '))}</div><div class="actions" style="margin-top:9px"><button class="btn secondary" onclick="editRecord('${r.id}')">Edit</button><button class="btn danger" onclick="removeRecord('${r.id}')">Delete</button></div></div>`}
+async function render(){
+ const rows=(await allRecords()).filter(r=>r.workspace===ws());
+ const kinds=['tasks','notes','opportunities','finance','documents','legacy'];
+ const targets={tasks:'taskList',notes:'noteList',opportunities:'opportunityList',finance:'financeList',documents:'documentList',legacy:'legacyList'};
+ for(const k of kinds){const list=rows.filter(r=>r.kind===k).sort((a,b)=>(b.updatedAt||b.createdAt).localeCompare(a.updatedAt||a.createdAt));$(targets[k]).innerHTML=list.length?list.map(card).join(''):'<div class="empty">No records in this workspace yet.</div>'}
+ const income=rows.filter(r=>r.kind==='finance'&&r.type==='Income').reduce((s,r)=>s+Number(r.amount||0),0),expense=rows.filter(r=>r.kind==='finance'&&r.type==='Expense').reduce((s,r)=>s+Number(r.amount||0),0);
+ $('financeTotals').innerHTML=`<div class="stat">Income<b>R ${income.toFixed(2)}</b></div><div class="stat">Expenses<b>R ${expense.toFixed(2)}</b></div><div class="stat">Difference<b>R ${(income-expense).toFixed(2)}</b></div>`;
+ $('stats').innerHTML=kinds.map(k=>`<div class="stat">${k[0].toUpperCase()+k.slice(1)}<b>${rows.filter(r=>r.kind===k).length}</b></div>`).join('');
+}
+async function removeRecord(id){if(confirm('Delete this record? This cannot be undone unless you have a backup.')){await deleteRecord(id);render()}}
+async function editRecord(id){
+ const r=(await allRecords()).find(x=>x.id===id);if(!r)return;
+ const f=fields[r.kind];const lines=f.map(k=>k+': '+(r[k]||'')).join('\n');
+ const updated=prompt('Edit the record fields. Keep the field names and use one field per line:\n\n'+lines,lines);
+ if(updated===null)return;
+ const copy={...r};for(const line of updated.split('\n')){const i=line.indexOf(':');if(i>0){const key=line.slice(0,i).trim();if(f.includes(key))copy[key]=line.slice(i+1).trim()}}
+ copy.updatedAt=new Date().toISOString();await putRecord(copy);render();
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function backupAll(){const records=await allRecords();const data={app:'Personal Assistant PWA',version:'0.9',exportedAt:new Date().toISOString(),records};download('personal-assistant-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json');$('backupStatus').textContent='Backup downloaded. Keep it somewhere safe.'}
+async function restoreBackup(e){const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.records))throw Error('This does not look like a supported backup.');if(!confirm('Restore '+data.records.length+' records? Existing records with matching IDs will be replaced. Other local records will remain.'))return;for(const r of data.records){if(!r.id||!WORKSPACES.includes(r.workspace)||!fields[r.kind])continue;await putRecord(r)}$('backupStatus').textContent='Restore complete. Review your records.';render()}catch(err){alert('Restore failed: '+err.message)}finally{e.target.value=''}}
+async function exportCSV(kind){const rows=(await allRecords()).filter(r=>r.workspace===ws()&&r.kind===kind),cols=['workspace','createdAt',...fields[kind]],csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');download(ws()+'-'+kind+'.csv',csv,'text/csv;charset=utf-8')}
+$('workspace').addEventListener('change',render);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+openDB().then(()=>{render();$('saveStatus').textContent='Local database ready';}).catch(e=>{alert('Local database could not open: '+e.message);$('saveStatus').textContent='Storage error'});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+</script>
+</body></html>
